@@ -1,0 +1,20 @@
+{
+  "name": "depsync",
+  "version": "1.0.0",
+  "description": "Offline dependency downloader — fetch npm/maven/pypi deps on an internet machine, then push them to an intranet Artifact Keeper via ak.exe.",
+  "type": "module",
+  "module": "src/server.ts",
+  "scripts": {
+    "dev": "bun run src/server.ts",
+    "start": "bun run src/server.ts",
+    "dev:web": "cd frontend && bun run dev",
+    "build:web": "cd frontend && bun install && bun run build",
+    "typecheck:web": "cd frontend && bun run typecheck",
+    "build": "cd frontend && bun install && bun run build && cd .. && bun build src/server.ts --compile --outfile depsync"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5"
+  },
+  "trustedDependencies": []
+}

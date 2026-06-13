@@ -1,0 +1,185 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =========================================================================
+   DepSync · Command Center theme
+   Dark glass · neon cyan/violet · per-ecosystem --eco accent (RGB channels)
+   ========================================================================= */
+@layer base {
+  :root {
+    --background: 222 47% 5%;
+    --foreground: 214 34% 92%;
+    --card: 222 40% 7%;
+    --card-foreground: 214 34% 92%;
+    --popover: 222 44% 7%;
+    --popover-foreground: 214 34% 92%;
+    --primary: 187 85% 53%;
+    --primary-foreground: 222 67% 8%;
+    --secondary: 222 28% 14%;
+    --secondary-foreground: 214 30% 90%;
+    --muted: 222 24% 13%;
+    --muted-foreground: 215 18% 60%;
+    --accent: 254 86% 76%;
+    --accent-foreground: 222 67% 8%;
+    --destructive: 349 95% 67%;
+    --destructive-foreground: 210 40% 98%;
+    --success: 160 84% 42%;
+    --success-foreground: 222 67% 8%;
+    --warning: 38 96% 60%;
+    --warning-foreground: 222 67% 8%;
+    --border: 215 28% 20%;
+    --input: 215 28% 18%;
+    --ring: 187 85% 53%;
+    --violet2: 254 86% 76%;
+    --radius: 0.85rem;
+    --eco: 34 211 238; /* default cyan; overridden per ecosystem */
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    background-color: hsl(var(--background));
+    background-image:
+      radial-gradient(820px 560px at 88% -12%, hsl(254 86% 76% / 0.12), transparent 60%),
+      radial-gradient(940px 660px at -12% -6%, hsl(187 85% 53% / 0.12), transparent 58%);
+    background-attachment: fixed;
+    overflow: hidden;
+  }
+  /* animated blueprint grid, isolated so the radial glows stay put */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgb(90 140 210 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(90 140 210 / 0.05) 1px, transparent 1px);
+    background-size: 42px 42px;
+    animation: grid-pan 40s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body::before {
+      animation: none;
+    }
+  }
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: rgb(120 160 220 / 0.18);
+    border-radius: 6px;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: rgb(120 160 220 / 0.32);
+  }
+}
+
+@layer components {
+  .glass {
+    @apply rounded-lg border border-white/[0.07] bg-white/[0.025] shadow-panel backdrop-blur-md;
+    position: relative;
+  }
+  /* HUD top scanline tinted by the active ecosystem accent */
+  .hud::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 14px;
+    right: 14px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(var(--eco) / 0.6), transparent);
+    pointer-events: none;
+  }
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 font-mono text-xs font-medium;
+  }
+  .chip-d {
+    @apply h-2 w-2 rounded-full bg-current opacity-90;
+  }
+  .step-badge {
+    @apply rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold tracking-wider;
+    color: rgb(var(--eco));
+    background: rgb(var(--eco) / 0.14);
+    border-color: rgb(var(--eco) / 0.32);
+  }
+  .console-scan {
+    background-image: repeating-linear-gradient(
+      0deg,
+      rgb(34 211 238 / 0.025) 0px,
+      rgb(34 211 238 / 0.025) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+  .nav-active-bar {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 20px;
+    border-radius: 0 3px 3px 0;
+    background: rgb(var(--eco));
+    box-shadow: 0 0 10px rgb(var(--eco));
+  }
+  .text-eco {
+    color: rgb(var(--eco));
+  }
+  .border-eco {
+    border-color: rgb(var(--eco) / 0.5);
+  }
+  .qa-chip {
+    @apply inline-flex cursor-pointer items-center gap-1.5 rounded-[7px] border border-border bg-white/[0.02] px-2.5 py-1 font-mono text-[11.5px] text-muted-foreground transition-colors;
+  }
+  .qa-chip:hover {
+    color: rgb(var(--eco));
+    border-color: rgb(var(--eco) / 0.4);
+    background: rgb(var(--eco) / 0.08);
+  }
+  .qa-chip.rec {
+    @apply text-muted-foreground/70;
+  }
+  .nav-item {
+    @apply relative flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13.5px] font-medium text-muted-foreground transition-colors;
+  }
+  .nav-item:hover {
+    @apply bg-white/[0.04] text-foreground;
+  }
+  .nav-item.active {
+    @apply text-white;
+    background: linear-gradient(
+      135deg,
+      rgb(var(--eco) / 0.22),
+      hsl(var(--violet2) / 0.12)
+    );
+    border: 1px solid rgb(var(--eco) / 0.4);
+    box-shadow: inset 0 0 18px -10px rgb(var(--eco));
+  }
+  .nav-item .tag {
+    @apply ml-auto rounded-full border px-1.5 py-0.5 font-mono text-[9px] tracking-wider;
+  }
+  .nav-item .tag-live {
+    @apply border-success/30 bg-success/10 text-success;
+  }
+  .nav-item .tag-soon {
+    @apply border-border bg-white/[0.03] text-muted-foreground/70;
+  }
+  .group-label {
+    @apply px-2 pb-1 pt-3 font-mono text-[9px] uppercase tracking-wider text-muted-foreground/60;
+  }
+}

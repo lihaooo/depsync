@@ -1,0 +1,21 @@
+# dependencies
+node_modules/
+
+# build output
+frontend/dist/
+depsync
+depsync.exe
+
+# runtime config (may contain the AK access token)
+depsync.config.json
+
+# bundled Artifact Keeper CLI binary (~15MB) — keep on disk, not in git.
+# Place ak.exe here at runtime, or set DEPSYNC_AK_PATH / put `ak` on PATH.
+ak/ak.exe
+
+# logs / OS / editor
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+*.tsbuildinfo

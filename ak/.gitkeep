@@ -1,0 +1,2 @@
+# Place the Artifact Keeper CLI (ak.exe) in this directory.
+# It is gitignored (~15MB). Alternatively set DEPSYNC_AK_PATH or put `ak` on PATH.
