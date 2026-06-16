@@ -33,8 +33,10 @@
 ### 前置条件
 
 - [Go](https://go.dev/dl/) ≥ 1.22（构建后端）
-- [Bun](https://bun.sh/) ≥ 1.1（仅构建前端用）
+- [Bun](https://bun.sh/) ≥ 1.1（**仅构建前端用**；后端纯 Go，运行时零依赖 Bun/Node）
 - 按需安装：`npm`(Node.js)、`mvn`+`java`(Maven)、`pip`/`uv`(Python)、`go`(Go)
+
+> **关于 `package.json`**：根目录的 `package.json` 只是一个**构建编排入口**（`bun run build` / `bun run dev` 串联前端 Vite + Go 编译），不是 Node.js 后端残留。后端入口是 `main.go`，用 `go run .` 或编译好的 `depsync.exe` 即可启动，完全不需要 Bun/Node 运行时。Bun 仅在 `frontend/` 构建阶段使用。
 
 ### 安装 / 构建 / 运行
 
