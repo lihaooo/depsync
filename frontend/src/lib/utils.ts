@@ -24,3 +24,16 @@ export function hexToChannels(hex: string): string {
 }
 
 export const basename = (p: string): string => p.split(/[\\/]/).pop() || p;
+
+/**
+ * Join two path segments with the right separator for the platform implied by
+ * the parent path (backslash on Windows-style paths, forward slash otherwise).
+ * Avoids doubled separators when parent already ends in one. Used by the
+ * folder picker when composing a "new folder" path under the current dir.
+ */
+export function joinPath(parent: string, child: string): string {
+  if (!parent) return child;
+  const sep = parent.includes("\\") ? "\\" : "/";
+  const trimmed = parent.endsWith(sep) ? parent.slice(0, -1) : parent;
+  return `${trimmed}${sep}${child}`;
+}

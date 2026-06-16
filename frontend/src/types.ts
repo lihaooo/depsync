@@ -78,6 +78,8 @@ export interface FieldDef {
   options?: [string, string][]; // seg
   presets?: PresetOption[]; // combobox
   scan?: boolean; // dir: show a "scan" button
+  /** dir: auto-fill a default staging path under the user's Downloads dir. */
+  autoOutput?: boolean;
 }
 
 export interface FlowDef {

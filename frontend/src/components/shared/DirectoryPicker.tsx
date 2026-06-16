@@ -1,13 +1,14 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { Folder, File as FileIcon, ChevronRight, CornerLeftUp, House, MonitorDown, AppWindow, FolderCog } from "lucide-react";
+import { Folder, File as FileIcon, ChevronRight, CornerLeftUp, House, MonitorDown, AppWindow, FolderCog, FolderPlus } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { api } from "@/lib/api";
+import { toast } from "sonner";
 import { useAppStore } from "@/store/appStore";
 import { useUiStore } from "@/store/uiStore";
-import { cn, formatBytes, basename } from "@/lib/utils";
+import { cn, formatBytes, basename, joinPath } from "@/lib/utils";
 import type { BrowseResult, FsEntry } from "@/types";
 
 interface PickOpts {
@@ -46,6 +47,10 @@ function PickerDialog({ opts, onDone }: { opts: PickOpts; onDone: (p: string | n
   const [addr, setAddr] = useState("");
   const [search, setSearch] = useState("");
   const [err, setErr] = useState<string | null>(null);
+  // "new folder" inline-create state. When creating is true, an input row is
+  // shown; submitting it calls /api/fs/mkdir under the current cwd.
+  const [creating, setCreating] = useState(false);
+  const [newName, setNewName] = useState("");
 
   async function load(p: string) {
     const r = await api<BrowseResult>("/api/fs/browse", { method: "POST", body: { path: p } });
@@ -67,6 +72,34 @@ function PickerDialog({ opts, onDone }: { opts: PickOpts; onDone: (p: string | n
   function select(p: string) {
     addRecent(p);
     onDone(p);
+  }
+
+  // Create a new folder under the current cwd, then navigate into it. Mirrors
+  // the native OS "New Folder" affordance so users can stage an output dir
+  // without leaving the picker.
+  async function createFolder() {
+    const name = newName.trim();
+    if (!name) return;
+    // Block path separators in the name — creating nested dirs belongs in the
+    // address bar, not the new-folder prompt.
+    if (/[\\/]/.test(name)) {
+      toast.error("文件夹名不能包含路径分隔符 \\ 或 /");
+      return;
+    }
+    const target = joinPath(cwd, name);
+    const r = await api<{ path?: string; error?: string }>("/api/fs/mkdir", {
+      method: "POST",
+      body: { path: target },
+    });
+    if (!r || r.error) {
+      toast.error(r?.error || "创建文件夹失败");
+      return;
+    }
+    setCreating(false);
+    setNewName("");
+    toast.success(`已创建 ${name}`);
+    // Navigate into the freshly created folder so it's immediately selectable.
+    load(target);
   }
 
   const quick = [
@@ -122,9 +155,40 @@ function PickerDialog({ opts, onDone }: { opts: PickOpts; onDone: (p: string | n
           </>
         )}
 
-        <div className="border-b border-border px-3 py-2">
+        <div className="flex items-center gap-2 border-b border-border px-3 py-2">
           <Input placeholder="筛选当前目录…" value={search} onChange={(e) => setSearch(e.target.value)} />
+          {selectDir && cwd && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="shrink-0"
+              onClick={() => { setCreating((v) => !v); setNewName(""); }}
+              title="在当前目录下新建文件夹"
+            >
+              <FolderPlus /> 新建
+            </Button>
+          )}
         </div>
+
+        {creating && (
+          <div className="flex items-center gap-2 border-b border-border bg-eco/[0.05] px-3 py-2">
+            <FolderPlus className="size-4 shrink-0 text-eco" />
+            <Input
+              autoFocus
+              placeholder="新文件夹名称…"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") { e.preventDefault(); createFolder(); }
+                if (e.key === "Escape") { setCreating(false); setNewName(""); }
+              }}
+            />
+            <Button type="button" size="sm" variant="eco" className="shrink-0" onClick={createFolder} disabled={!newName.trim()}>
+              创建
+            </Button>
+          </div>
+        )}
 
         <ScrollArea className="h-[300px]">
           <div className="p-2">

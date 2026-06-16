@@ -1,6 +1,7 @@
 import { useLocation } from "react-router-dom";
 import { useAppStore, useConnected } from "@/store/appStore";
 import { LIVE_ECOSYSTEMS, ecoById, isEcoReady } from "@/config/ecosystems";
+import { ModeSwitch } from "./ModeSwitch";
 import { cn } from "@/lib/utils";
 
 export function Topbar() {
@@ -27,14 +28,16 @@ export function Topbar() {
 
   return (
     <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-border bg-background/60 px-6 py-3 backdrop-blur-md">
-      <div>
+      <div className="shrink-0">
         <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground/70">{crumb}</div>
         <h1 className="text-[19px] font-bold tracking-tight">{title}</h1>
+      </div>
+      <div className="flex flex-1 justify-center">
+        <ModeSwitch />
       </div>
       <div className="ml-auto flex flex-wrap items-center gap-2">
         <Chip tone={connected ? "ok" : "err"} dot>{connected ? "AK LINKED" : "AK OFFLINE"}</Chip>
         <Chip tone={liveReady === live.length ? "ok" : "warn"} dot>{`TOOLS ${liveReady}/${live.length}`}</Chip>
-        <Chip dot={false}>ak v1.1</Chip>
       </div>
     </header>
   );

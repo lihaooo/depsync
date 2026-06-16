@@ -5,13 +5,13 @@ node_modules/
 frontend/dist/
 depsync
 depsync.exe
+depsync.exe~
 
 # runtime config (may contain the AK access token)
 depsync.config.json
 
-# bundled Artifact Keeper CLI binary (~15MB) — keep on disk, not in git.
-# Place ak.exe here at runtime, or set DEPSYNC_AK_PATH / put `ak` on PATH.
-ak/ak.exe
+# generated test data (created by scripts/make-sample-data.ts)
+sample-data/
 
 # logs / OS / editor
 *.log

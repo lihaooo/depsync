@@ -99,7 +99,7 @@ export function AkPage() {
         </CardHeader>
         <CardContent>
           <div className="rounded-md border border-primary/20 bg-primary/[0.07] px-3 py-2 text-xs text-muted-foreground">
-            令牌可通过 <Kbd>ak auth token create</Kbd> 生成。连接信息保存在本地 <Kbd>depsync.config.json</Kbd>，仅用于调用 ak.exe / npm publish。
+            令牌可通过 <Kbd>ak auth token create</Kbd> 生成。连接信息保存在本地 <Kbd>depsync.config.json</Kbd>，仅用于调用 Artifact Keeper REST API / npm publish。
           </div>
         </CardContent>
       </Card>

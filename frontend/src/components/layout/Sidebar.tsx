@@ -1,14 +1,13 @@
 import { NavLink } from "react-router-dom";
 import { LayoutDashboard, Wrench, Link2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { ECOSYSTEMS } from "@/config/ecosystems";
+import { LIVE_ECOSYSTEMS } from "@/config/ecosystems";
 import { useAppStore, useConnected } from "@/store/appStore";
 import { cn, hexToChannels } from "@/lib/utils";
 
 export function Sidebar() {
   const connected = useConnected();
   const port = useAppStore((s) => s.port);
-  const akPath = useAppStore((s) => s.akPath);
 
   return (
     <aside className="flex min-h-0 flex-col border-r border-border bg-gradient-to-b from-[hsl(222_30%_8%/0.92)] to-[hsl(222_47%_5%/0.92)] backdrop-blur-md">
@@ -29,7 +28,7 @@ export function Sidebar() {
         <Item to="/" icon={LayoutDashboard} label="概览" end />
 
         <div className="group-label">生态系统</div>
-        {ECOSYSTEMS.map((e) => (
+        {LIVE_ECOSYSTEMS.map((e) => (
           <NavLink
             key={e.id}
             to={`/eco/${e.id}`}
@@ -60,7 +59,7 @@ export function Sidebar() {
           />
           {connected ? "AK LINKED" : "AK OFFLINE"}
         </div>
-        <div className="mt-1.5 text-muted-foreground/70">PORT {port || "—"} · ak {akPath ? "ready" : "missing"}</div>
+        <div className="mt-1.5 text-muted-foreground/70">PORT {port || "—"} · REST API</div>
       </div>
     </aside>
   );

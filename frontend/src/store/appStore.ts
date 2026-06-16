@@ -6,7 +6,6 @@ const EMPTY_QP: QuickPaths = { home: "", desktop: "", downloads: "", project: ""
 
 interface AppState {
   config: DepSyncConfig | null;
-  akPath: string;
   port: number;
   quickPaths: QuickPaths;
   tools: ToolStatus[];
@@ -22,7 +21,6 @@ interface AppState {
 
 export const useAppStore = create<AppState>((set, get) => ({
   config: null,
-  akPath: "",
   port: 0,
   quickPaths: EMPTY_QP,
   tools: [],
@@ -31,11 +29,10 @@ export const useAppStore = create<AppState>((set, get) => ({
   connecting: false,
 
   loadState: async () => {
-    const st = await api<{ config: DepSyncConfig; akPath: string; port: number; quickPaths: QuickPaths }>("/api/state");
+    const st = await api<{ config: DepSyncConfig; port: number; quickPaths: QuickPaths }>("/api/state");
     if (st) {
       set({
         config: st.config ?? null,
-        akPath: st.akPath ?? "",
         port: st.port ?? 0,
         quickPaths: st.quickPaths ?? get().quickPaths,
         repos: st.config?.repos ?? [],

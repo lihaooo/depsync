@@ -3,8 +3,9 @@ import type { CSSProperties } from "react";
 import { Globe, Download, Folder, Upload, Zap, Server, ChevronRight } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ECOSYSTEMS, LIVE_ECOSYSTEMS, isEcoReady } from "@/config/ecosystems";
+import { LIVE_ECOSYSTEMS, isEcoReady } from "@/config/ecosystems";
 import { useAppStore, useConnected } from "@/store/appStore";
+import { useUiStore } from "@/store/uiStore";
 import { hexToChannels, cn } from "@/lib/utils";
 import type { Ecosystem } from "@/types";
 
@@ -12,15 +13,15 @@ export function OverviewPage() {
   const nav = useNavigate();
   const tools = useAppStore((s) => s.tools);
   const connected = useConnected();
+  const isDownload = useUiStore((s) => s.mode) === "download";
   const ready = tools.filter((t) => t.found).length;
   const live = LIVE_ECOSYSTEMS.length;
-  const soon = ECOSYSTEMS.length - live;
 
   const metrics: { v: string; cls: string; l: string; s: string }[] = [
     { v: `${ready}/${tools.length || "—"}`, cls: ready >= (tools.length || 1) ? "text-success" : "text-destructive", l: "工具就绪", s: "本机构建/包管理器" },
     { v: connected ? "LINKED" : "OFFLINE", cls: connected ? "text-success" : "text-destructive", l: "AK 连接", s: connected ? "已配置" : "未配置" },
-    { v: `${live}`, cls: "text-success", l: "已支持生态", s: `${soon} 个路线图中` },
-    { v: `${ECOSYSTEMS.length}`, cls: "", l: "制品库类型", s: "npm · maven · pypi · go …" },
+    { v: `${live}`, cls: "text-success", l: "已支持生态", s: "npm · maven · pypi · go" },
+    { v: isDownload ? "下载端" : "上传端", cls: "text-eco", l: "当前模式", s: isDownload ? "互联网机器" : "内网机器" },
   ];
 
   return (
@@ -42,17 +43,17 @@ export function OverviewPage() {
             <Zap className="size-4" />
           </div>
           <CardTitle>同步流水线</CardTitle>
-          <CardDescription>互联网机器下载 → 离线迁移 → 内网制品库</CardDescription>
+          <CardDescription>{isDownload ? "互联网端：调用本机工具把依赖下载到暂存目录" : "内网端：通过 REST API 把暂存目录推送进制品库"}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap items-stretch gap-2">
             <PipeNode icon={Globe} title="互联网源" sub="npm / Maven / PyPI / Go / NuGet …" />
             <PipeArrow />
-            <PipeNode icon={Download} title="下载" sub="调用本机工具拉取到暂存目录" highlight />
+            <PipeNode icon={Download} title="下载" sub="调用本机工具拉取到暂存目录" highlight={isDownload} />
             <PipeArrow />
             <PipeNode icon={Folder} title="暂存" sub=".tgz / .m2 / wheels …" />
             <PipeArrow />
-            <PipeNode icon={Upload} title="ak.exe" sub="推送至内网 Artifact Keeper" highlight />
+            <PipeNode icon={Upload} title="REST API" sub="推送至内网 Artifact Keeper" highlight={!isDownload} />
           </div>
         </CardContent>
       </Card>
@@ -67,7 +68,7 @@ export function OverviewPage() {
         </CardHeader>
         <CardContent>
           <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(200px,1fr))]">
-            {ECOSYSTEMS.map((e) => (
+            {LIVE_ECOSYSTEMS.map((e) => (
               <EcoTile key={e.id} eco={e} onClick={() => nav(`/eco/${e.id}`)} />
             ))}
           </div>
@@ -80,20 +81,34 @@ export function OverviewPage() {
             <Zap className="size-4" />
           </div>
           <CardTitle>快速开始</CardTitle>
-          <CardDescription>三步完成离线依赖同步</CardDescription>
+          <CardDescription>{isDownload ? "互联网端 · 三步下载依赖到暂存目录" : "内网端 · 三步上传到制品库"}</CardDescription>
         </CardHeader>
         <CardContent>
-          <ol className="m-0 list-decimal space-y-1 pl-5 text-muted-foreground">
-            <li>
-              进入 <a href="#/tools" className="text-eco underline">工具检测</a>，确认 npm/mvn/pip 与 ak 已就绪（缺失可一键下载）。
-            </li>
-            <li>
-              选择生态系统（如 <a href="#/eco/npm" className="text-eco underline">npm</a>），拖入清单文件、选定输出目录后<b className="text-foreground">下载</b>依赖。
-            </li>
-            <li>
-              将暂存目录<b className="text-foreground">上传</b>到 Artifact Keeper（自动通过 ak.exe / npm publish）。
-            </li>
-          </ol>
+          {isDownload ? (
+            <ol className="m-0 list-decimal space-y-1 pl-5 text-muted-foreground">
+              <li>
+                进入 <a href="#/tools" className="text-eco underline">工具检测</a>，确认 npm / mvn / uv·pip / go 已就绪（缺失可一键下载）。
+              </li>
+              <li>
+                选择生态系统（如 <a href="#/eco/npm" className="text-eco underline">npm</a>），拖入清单文件、选定输出目录后<b className="text-foreground">下载</b>依赖。
+              </li>
+              <li>
+                把暂存目录迁移到内网机器，然后切到右上角「<b className="text-foreground">上传端</b>」继续。
+              </li>
+            </ol>
+          ) : (
+            <ol className="m-0 list-decimal space-y-1 pl-5 text-muted-foreground">
+              <li>
+                进入 <a href="#/ak" className="text-eco underline">AK 连接</a>，填写服务器地址与令牌并测试连接。
+              </li>
+              <li>
+                选择生态系统（如 <a href="#/eco/npm" className="text-eco underline">npm</a>），选定迁移过来的暂存目录与目标仓库后<b className="text-foreground">上传</b>。
+              </li>
+              <li>
+                内网即可 <span className="font-mono text-foreground">install / pull / restore</span> 使用这些依赖。
+              </li>
+            </ol>
+          )}
         </CardContent>
       </Card>
     </div>

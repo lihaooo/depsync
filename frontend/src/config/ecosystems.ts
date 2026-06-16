@@ -26,7 +26,7 @@ export const ECOSYSTEMS: Ecosystem[] = [
       badge: "DOWNLOAD",
       fields: [
         { type: "dropzone", storeKey: "packages", parse: "lockfile", label: "依赖锁文件", sub: "package-lock.json · pnpm-lock.yaml · yarn.lock · bun.lock" },
-        { key: "outputDir", type: "dir", label: "输出目录（保存 .tgz）" },
+        { key: "outputDir", type: "dir", label: "输出目录（保存 .tgz）", autoOutput: true },
         {
           key: "registry",
           type: "combobox",
@@ -71,13 +71,27 @@ export const ECOSYSTEMS: Ecosystem[] = [
       badge: "DOWNLOAD",
       fields: [
         { key: "pomDir", type: "dir", label: "项目目录（含 pom.xml）", scan: true },
-        { key: "outputDir", type: "dir", label: "本地仓库输出目录（生成 GAV 结构）", hint: "建议使用空目录；上传时按此结构保留路径" },
+        { key: "outputDir", type: "dir", label: "本地仓库输出目录（生成 GAV 结构）", hint: "建议使用空目录；上传时按此结构保留路径", autoOutput: true },
+        {
+          key: "mirror",
+          type: "combobox",
+          label: "Maven 镜像源（留空 = 使用 settings.xml）",
+          default: "",
+          placeholder: "https://maven.aliyun.com/repository/public",
+          presets: [
+            { label: "使用 settings.xml（默认）", value: "" },
+            { label: "阿里云 public", value: "https://maven.aliyun.com/repository/public" },
+            { label: "阿里云 central", value: "https://maven.aliyun.com/repository/central" },
+            { label: "腾讯云", value: "https://mirrors.cloud.tencent.com/nexus/repository/maven-public/" },
+            { label: "华为云", value: "https://mirrors.huaweicloud.com/repository/maven-public/" },
+          ],
+        },
       ],
     },
     upload: {
       endpoint: "/api/maven/upload",
       title: "上传到制品库（内网）",
-      desc: "通过 ak artifact push 推送，保留 groupId/artifactId/version 结构",
+      desc: "通过 REST API 推送，保留 groupId/artifactId/version 结构",
       badge: "UPLOAD",
       fields: [
         { key: "dir", type: "dir", label: "Maven 仓库目录" },
@@ -103,14 +117,14 @@ export const ECOSYSTEMS: Ecosystem[] = [
       badge: "DOWNLOAD",
       fields: [
         { type: "dropzone", storeKey: "requirementsContent", parse: "pylock", label: "依赖清单", sub: "requirements.txt · uv.lock · pyproject.toml" },
-        { key: "outputDir", type: "dir", label: "输出目录" },
+        { key: "outputDir", type: "dir", label: "输出目录", autoOutput: true },
         { key: "indexUrl", type: "text", label: "额外 index URL（可选）", mono: true, placeholder: "https://pypi.org/simple" },
       ],
     },
     upload: {
       endpoint: "/api/pip/upload",
       title: "上传到制品库（内网）",
-      desc: "通过 ak artifact push 推送 wheel/sdist 到 PyPI 仓库",
+      desc: "通过 REST API 推送 wheel/sdist 到 PyPI 仓库",
       badge: "UPLOAD",
       fields: [
         { key: "dir", type: "dir", label: "包目录" },
@@ -136,7 +150,7 @@ export const ECOSYSTEMS: Ecosystem[] = [
       badge: "DOWNLOAD",
       fields: [
         { key: "projectDir", type: "dir", label: "项目目录（含 go.mod / go.sum）", scan: true },
-        { key: "outputDir", type: "dir", label: "模块缓存输出目录", hint: "代理文件将生成于其 cache/download 子目录；上传时指向同一目录即可" },
+        { key: "outputDir", type: "dir", label: "模块缓存输出目录", hint: "代理文件将生成于其 cache/download 子目录；上传时指向同一目录即可", autoOutput: true },
         {
           key: "goproxy",
           type: "combobox",
@@ -154,7 +168,7 @@ export const ECOSYSTEMS: Ecosystem[] = [
     upload: {
       endpoint: "/api/go/upload",
       title: "上传到制品库（内网）",
-      desc: "通过 ak artifact push 推送 .info/.mod/.zip，保留 <module>/@v/<version> 代理结构",
+      desc: "通过 REST API 推送 .info/.mod/.zip，保留 <module>/@v/<version> 代理结构",
       badge: "UPLOAD",
       fields: [
         { key: "dir", type: "dir", label: "模块缓存目录（下载输出目录）" },
@@ -163,11 +177,11 @@ export const ECOSYSTEMS: Ecosystem[] = [
       ],
     },
   },
-  { id: "nuget", name: "NuGet", fullName: ".NET / C# Packages", format: "nuget", accent: "#512bd4", icon: Diamond, status: "soon", tools: ["dotnet", "nuget"], plan: "dotnet restore / nuget restore 离线缓存 → ak push" },
-  { id: "apt", name: "APT", fullName: "Debian / Ubuntu .deb", format: "apt", accent: "#d70a53", icon: Layers, status: "soon", tools: ["apt", "apt-get"], plan: "apt-get download 批量拉取 .deb → ak push" },
-  { id: "docker", name: "Docker", fullName: "Container Images", format: "docker", accent: "#2496ed", icon: Container, status: "soon", tools: ["docker"], plan: "docker pull + save 导出镜像 → ak push" },
-  { id: "cargo", name: "Cargo", fullName: "Rust Crates", format: "cargo", accent: "#dea584", icon: Box, status: "soon", tools: ["cargo"], plan: "cargo fetch 离线 vendor → ak push" },
-  { id: "conda", name: "Conda", fullName: "Conda Packages", format: "conda", accent: "#43b02a", icon: Leaf, status: "soon", tools: ["conda"], plan: "conda download / environment.yml 离线导出 → ak push" },
+  { id: "nuget", name: "NuGet", fullName: ".NET / C# Packages", format: "nuget", accent: "#512bd4", icon: Diamond, status: "soon", tools: ["dotnet", "nuget"], plan: "dotnet restore / nuget restore 离线缓存 → REST API" },
+  { id: "apt", name: "APT", fullName: "Debian / Ubuntu .deb", format: "apt", accent: "#d70a53", icon: Layers, status: "soon", tools: ["apt", "apt-get"], plan: "apt-get download 批量拉取 .deb → REST API" },
+  { id: "docker", name: "Docker", fullName: "Container Images", format: "docker", accent: "#2496ed", icon: Container, status: "soon", tools: ["docker"], plan: "docker pull + save 导出镜像 → REST API" },
+  { id: "cargo", name: "Cargo", fullName: "Rust Crates", format: "cargo", accent: "#dea584", icon: Box, status: "soon", tools: ["cargo"], plan: "cargo fetch 离线 vendor → REST API" },
+  { id: "conda", name: "Conda", fullName: "Conda Packages", format: "conda", accent: "#43b02a", icon: Leaf, status: "soon", tools: ["conda"], plan: "conda download / environment.yml 离线导出 → REST API" },
 ];
 
 export const LIVE_ECOSYSTEMS = ECOSYSTEMS.filter((e) => e.status === "live");

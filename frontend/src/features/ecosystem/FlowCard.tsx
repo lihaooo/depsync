@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Download, Upload, Loader2, AlertTriangle } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -31,8 +31,31 @@ export function FlowCard({ eco, kind }: { eco: Ecosystem; kind: "download" | "up
   const [err, setErr] = useState<string | null>(null);
   const connected = useConnected();
   const config = useAppStore((s) => s.config);
+  const baseDir = useAppStore((s) => s.quickPaths.downloads || s.quickPaths.desktop || s.quickPaths.home);
   const isDl = kind === "download";
   const set = (k: string, v: any) => setVals((s) => ({ ...s, [k]: v }));
+
+  // Auto-fill a default staging dir (<base>/depsync/<eco>) for DOWNLOAD output
+  // fields only — only if the user hasn't typed one. Upload source directories
+  // must NEVER get a default: they live on a different machine (the intranet
+  // host) and pointing at the wrong path silently uploads nothing or the wrong
+  // tree. The user has to choose an upload dir explicitly.
+  useEffect(() => {
+    if (!isDl || !baseDir) return;
+    const sep = baseDir.includes("\\") ? "\\" : "/";
+    const fallback = [baseDir, "depsync", eco.id].join(sep);
+    setVals((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const f of flow.fields) {
+        if (f.autoOutput && f.key && !next[f.key]) {
+          next[f.key] = fallback;
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [baseDir, eco.id, flow.fields, isDl]);
 
   async function run() {
     setErr(null);
@@ -99,7 +122,7 @@ export function FlowCard({ eco, kind }: { eco: Ecosystem; kind: "download" | "up
           {running ? <Loader2 className="animate-spin" /> : <Icon />}
           {isDl ? "开始下载" : "开始上传"}
         </Button>
-        <ProgressConsole jobId={jobId} />
+        <ProgressConsole jobId={jobId} onRetry={run} />
       </CardContent>
     </Card>
   );

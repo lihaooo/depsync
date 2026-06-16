@@ -2,7 +2,8 @@ import { useParams } from "react-router-dom";
 import type { CSSProperties } from "react";
 import { Globe, Download, Folder, Upload, ChevronRight, AlertTriangle } from "lucide-react";
 import { ecoById, isEcoReady, missingTools } from "@/config/ecosystems";
-import { useAppStore } from "@/store/appStore";
+import { useAppStore, useConnected } from "@/store/appStore";
+import { useUiStore } from "@/store/uiStore";
 import { hexToChannels } from "@/lib/utils";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -13,11 +14,26 @@ export function EcosystemPage() {
   const { id } = useParams();
   const eco = ecoById(id || "");
   const tools = useAppStore((s) => s.tools);
+  const mode = useUiStore((s) => s.mode);
+  const connected = useConnected();
 
   if (!eco) return <div className="text-muted-foreground">未找到该生态系统。</div>;
 
   const ready = isEcoReady(eco, tools);
   const missing = missingTools(eco, tools);
+  // In download mode, readiness = build tools present; in upload mode = AK linked.
+  const badgeVariant =
+    eco.status !== "live" ? "default" : mode === "download" ? (ready ? "ok" : "warn") : connected ? "ok" : "warn";
+  const badgeText =
+    eco.status !== "live"
+      ? "ROADMAP"
+      : mode === "download"
+        ? ready
+          ? "READY"
+          : "TOOLS MISSING"
+        : connected
+          ? "AK LINKED"
+          : "AK NEEDED";
 
   return (
     <div className="space-y-4" style={{ "--eco": hexToChannels(eco.accent) } as CSSProperties}>
@@ -31,9 +47,7 @@ export function EcosystemPage() {
             format: {eco.format} · tools: {eco.tools.join(", ") || "—"}
           </div>
         </div>
-        <Badge variant={eco.status === "live" ? (ready ? "ok" : "warn") : "default"}>
-          {eco.status === "live" ? (ready ? "READY" : "TOOLS MISSING") : "ROADMAP"}
-        </Badge>
+        <Badge variant={badgeVariant}>{badgeText}</Badge>
       </Card>
 
       {eco.status !== "live" ? (
@@ -58,14 +72,14 @@ export function EcosystemPage() {
               <ChevronRight className="size-4 text-eco" />
               <RoadNode icon={Folder} label="暂存目录" />
               <ChevronRight className="size-4 text-eco" />
-              <RoadNode icon={Upload} label="ak.exe 推送" />
+              <RoadNode icon={Upload} label="REST API 推送" />
             </div>
             <div className="font-mono text-[11px] text-muted-foreground">
               需要工具：{eco.tools.join(" · ") || "—"} · 仓库格式：{eco.format}
             </div>
           </CardContent>
         </Card>
-      ) : (
+      ) : mode === "download" ? (
         <>
           {missing.length > 0 && (
             <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-[#f3d08a]">
@@ -76,8 +90,9 @@ export function EcosystemPage() {
             </div>
           )}
           <FlowCard eco={eco} kind="download" />
-          <FlowCard eco={eco} kind="upload" />
         </>
+      ) : (
+        <FlowCard eco={eco} kind="upload" />
       )}
     </div>
   );

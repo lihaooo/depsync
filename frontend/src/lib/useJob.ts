@@ -11,6 +11,11 @@ export interface LogLine {
   level?: string;
   t: string;
 }
+export interface JobError {
+  message: string;
+  hint: string;
+  retryable: boolean;
+}
 export interface JobState {
   phase: string;
   total: number;
@@ -21,7 +26,7 @@ export interface JobState {
   logs: LogLine[];
   items: JobItem[];
   finished: boolean;
-  error?: string;
+  error?: JobError;
 }
 
 const INITIAL: JobState = {
@@ -81,9 +86,19 @@ export function useJob(jobId: string | null) {
         done: d.total ?? s.total,
       })),
     );
-    on("error", (d) =>
-      setState((s) => ({ ...s, error: d.message, logs: [...s.logs, { id: logId.current++, message: d.message, level: "error", t: new Date().toLocaleTimeString("zh-CN", { hour12: false }) }] })),
-    );
+    on("error", (d) => {
+      // Structured error from the backend: {message, hint, retryable}. Tolerate
+      // the legacy shape (a bare {message}) so older job streams still render.
+      const message = typeof d === "string" ? d : d.message || "未知错误";
+      const hint = (typeof d === "object" && d.hint) ? d.hint : "";
+      const retryable = typeof d === "object" && d.retryable === true;
+      const err: JobError = { message, hint, retryable };
+      setState((s) => ({
+        ...s,
+        error: err,
+        logs: [...s.logs, { id: logId.current++, message, level: "error", t: new Date().toLocaleTimeString("zh-CN", { hour12: false }) }],
+      }));
+    });
     es.addEventListener("done", (e: MessageEvent) => {
       // The terminal frame carries the authoritative summary so final counts
       // are correct even if intermediate progress/summary frames were missed.
